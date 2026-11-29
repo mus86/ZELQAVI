@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mus86.github.io/ZELQAVI/sitemap-github.xml

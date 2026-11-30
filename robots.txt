@@ -1,4 +1,5 @@
+
 User-agent: *
 Allow: /
 
-Sitemap: https://mus86.github.io/ZELQAVI/sitemap-github.xml
+Sitemap: https://zelqavi.netlify.app/sitemap.xml

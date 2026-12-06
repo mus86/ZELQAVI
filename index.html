@@ -1407,8 +1407,36 @@ p,label,input,select,textarea,button,small,nav {
     .intro-logo { width: 120px; height: 120px; }
     .intro-brand { font-size: 22px; letter-spacing: 5px; }
 }
+/* FIX YOUTUBE POPUP BUTTONS */
+#zelqaviYT button {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: none;
+  letter-spacing: normal;
+}
 
+#zelqaviYT .yt-close {
+  width: 30px;
+  height: 30px;
+  background: transparent !important;
+  color: white !important;
+}
+
+#zelqaviYT .yt-circle-close {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  background: #111 !important;
+  color: white !important;
+}
+ 
 </style>
+ 
 </head>
 
 <body>
@@ -1455,6 +1483,106 @@ p,label,input,select,textarea,button,small,nav {
 }
 body {
   padding-top:58px !important;
+}
+ /* ZELQAVI YouTube Popup */
+#zelqaviYT {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateX(130%) translateY(-50%);
+  width: 300px;
+  padding: 22px;
+  background: linear-gradient(145deg, #101010, #252525);
+  color: white;
+  border: 1px solid #d4af37;
+  border-radius: 18px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.5);
+  z-index: 999999;
+  font-family: Arial, sans-serif;
+  transition: transform .7s ease;
+}
+
+#zelqaviYT.show {
+  transform: translateX(0) translateY(-50%);
+}
+
+#zelqaviYT h3 {
+  color: #e5c45b;
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+#zelqaviYT p {
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#zelqaviYT .yt-visit {
+  display: block;
+  background: #d4af37;
+  color: #111;
+  text-decoration: none;
+  text-align: center;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+#zelqaviYT .yt-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+#zelqaviYT.yt-compact {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 50%;
+  top: 50%;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#zelqaviYT.yt-compact .yt-content {
+  display: none;
+}
+
+#zelqaviYT .yt-circle {
+  display: none;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+#zelqaviYT.yt-compact .yt-circle {
+  display: block;
+}
+
+#zelqaviYT .yt-circle-close {
+  display: none;
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid #d4af37;
+  background: #111;
+  color: white;
+  cursor: pointer;
+}
+
+#zelqaviYT.yt-compact .yt-circle-close {
+  display: block;
 }
 </style>
 
@@ -2685,6 +2813,107 @@ saveCart();
     }, 4000);
 })();
 </script>
+<!-- ZELQAVI YOUTUBE POPUP -->
+<div id="zelqaviYT">
 
+  <button class="yt-close" id="ytClose" aria-label="Close">×</button>
+
+  <div class="yt-content">
+    <h3>🎬 ZELQAVI ON YOUTUBE</h3>
+
+    <p>
+      Subscribe to our YouTube channel and stay
+      connected with ZELQAVI Web Studio!
+    </p>
+
+    <a
+      class="yt-visit"
+      href="https://www.youtube.com/@zelqaviwebstudio"
+      target="_blank"
+      rel="noopener noreferrer"
+      id="ytVisit">
+      ▶ VISIT OUR CHANNEL
+    </a>
+  </div>
+
+  <div class="yt-circle" id="ytCircle">▶</div>
+
+  <button class="yt-circle-close"
+    id="ytCircleClose"
+    aria-label="Permanently close">×</button>
+
+</div>
+ <script>
+(function () {
+  const popup = document.getElementById("zelqaviYT");
+
+  if (!popup) return;
+
+  const STORAGE_KEY = "zelqaviYT_status";
+
+  const closeBtn = document.getElementById("ytClose");
+  const circleClose = document.getElementById("ytCircleClose");
+  const visitBtn = document.getElementById("ytVisit");
+  const circle = document.getElementById("ytCircle");
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  // Permanently cancelled
+  if (saved === "dismissed") {
+    popup.remove();
+    return;
+  }
+
+  // Already visited: keep small circle visible
+  if (saved === "compact") {
+    popup.classList.add("show", "yt-compact");
+    return;
+  }
+
+  // Show after initial animations and 2 minutes
+  window.addEventListener("load", async function () {
+    const startTime = Date.now();
+
+    const animations = document.getAnimations();
+
+    await Promise.allSettled(
+      animations.map(animation => animation.finished)
+    );
+
+    const remaining = Math.max(
+      0,
+      120000 - (Date.now() - startTime)
+    );
+
+    setTimeout(function () {
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        popup.classList.add("show");
+      }
+    }, remaining);
+  });
+
+  // Visit channel: convert popup into a circle
+  visitBtn.addEventListener("click", function () {
+    localStorage.setItem(STORAGE_KEY, "compact");
+
+    popup.classList.add("yt-compact");
+  });
+
+  // Circle click: reopen popup
+  circle.addEventListener("click", function () {
+    popup.classList.remove("yt-compact");
+  });
+
+  // Permanent cancellation
+  function permanentlyClose() {
+    localStorage.setItem(STORAGE_KEY, "dismissed");
+    popup.remove();
+  }
+
+  closeBtn.addEventListener("click", permanentlyClose);
+  circleClose.addEventListener("click", permanentlyClose);
+
+})();
+</script>
 </body>
 </html>
